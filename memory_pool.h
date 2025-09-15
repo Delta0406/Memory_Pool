@@ -43,9 +43,12 @@ public:
 
     size_t getBlockSize() const { return block_size_; }
 
+    size_t getPoolCapacity() const { return capacity_; }
+
 private:
     size_t block_size_;
     size_t block_count_;
+    size_t capacity_ = 0;
 
     std::vector<void*> free_list_;
     // 将 big_blocks_ 改为 (base, size) 对，方便判断 ptr 是否属于该块

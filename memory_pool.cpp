@@ -28,6 +28,7 @@ MemoryPool::MemoryPool(MemoryPool&& other) noexcept {
     std::lock_guard<std::mutex> lock(other.mtx_);
     block_size_ = other.block_size_;
     block_count_ = other.block_count_;
+    capacity_ = other.capacity_;
     free_list_ = std::move(other.free_list_);
     big_blocks_ = std::move(other.big_blocks_);
     allocations_ = std::move(other.allocations_);
@@ -47,6 +48,7 @@ MemoryPool& MemoryPool::operator=(MemoryPool&& other) noexcept {
 
         block_size_ = other.block_size_;
         block_count_ = other.block_count_;
+        capacity_ = other.capacity_;
         free_list_ = std::move(other.free_list_);
         big_blocks_ = std::move(other.big_blocks_);
         allocations_ = std::move(other.allocations_);
@@ -69,6 +71,7 @@ void MemoryPool::expandPool(size_t count) {
     for (size_t i = 0; i < count; ++i) {
         free_list_.push_back(ptr + i * block_size_);
     }
+    capacity_ += count;
 }
 
 void* MemoryPool::allocate(const char* file, int line, const char* func) {

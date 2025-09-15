@@ -29,6 +29,7 @@ public:
 
 private:
     std::vector<MemoryPool> pools_;
+
 };
 
 #endif //MEMORY_POOL_MEMORY_POOL_CTR_H

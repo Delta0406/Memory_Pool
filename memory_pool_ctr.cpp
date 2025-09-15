@@ -13,6 +13,12 @@ MemoryPoolCtr::MemoryPoolCtr(const std::initializer_list<MemPoolParam>& params) 
     for (auto& p : params) {
         pools_.emplace_back(p.block_size, p.block_count);
     }
+
+    // 按 block_size 升序排列，方便选择
+    std::sort(pools_.begin(), pools_.end(),
+              [](const MemoryPool& a, const MemoryPool& b) {
+                  return a.getBlockSize() < b.getBlockSize();
+              });
 }
 
 // 根据请求大小选择最小可用块
@@ -36,7 +42,9 @@ MemoryPool& MemoryPoolCtr::getPoolForSize(size_t size) {
 
 void MemoryPoolCtr::reportLeaks() const {
     for (size_t i = 0; i < pools_.size(); ++i) {
-        std::cout << "子内存池 " << i << " 泄漏报告:" << std::endl;
+        std::cout << "子内存池 " << i << " (block_size = " << pools_[i].getBlockSize()
+           << ", pool_capacity = " << pools_[i].getPoolCapacity()
+           << ") 泄漏报告:" << std::endl;
         pools_[i].reportLeaks();
     }
 }
